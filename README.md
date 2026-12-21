@@ -1,30 +1,37 @@
-# Walking to transit in Greater Tangerang — Next.js + Supabase
+# Greater Tangerang Transit Walkability Access
 
-Next.js (App Router) + D3 front end, API routes on Vercel, PostGIS on Supabase.
+An interactive full-stack geospatial web application that analyzes pedestrian accessibility to public transit across Greater Tangerang (*Kota Tangerang*, *Kota Tangerang Selatan*, and *Kabupaten Tangerang*). Using **5- and 10-minute network walksheds**, the app estimates how many residents live within walking distance of transit stops and identifies the largest coverage gaps ("transit deserts").
 
-## 1. Database (Supabase)
-1. Supabase dashboard > SQL Editor > paste and run `supabase/schema.sql`.
-2. Settings > API: copy the project URL and the service_role (or secret) key.
-3. Connect > "Session pooler": copy the connection string (works over IPv4).
+---
 
-## 2. Load the data
+## Tech Stack
+
+- **Frontend:** Next.js (App Router), React, D3.js
+- **Backend / API:** Next.js API Routes hosted on Vercel
+- **Database:** PostgreSQL with PostGIS on Supabase
+
+## Project Structure
+
+- `src/app/` — Next.js App Router pages and API route handlers
+- `src/components/` — Interactive D3 map visualization and UI components
+- `src/lib/` — Server-side Supabase client helpers
+- `supabase/schema.sql` — Database schema, PostGIS geometry tables, and RPC functions
+- `scripts/seed.mjs` — Database seeding script for loading `data/D.json`
+
+---
+
+## Local Setup
+
+### 1. Configure the Database (Supabase)
+
+1. Open your Supabase dashboard, navigate to **SQL Editor**, paste the contents of `supabase/schema.sql`, and click **Run**.
+2. Go to **Project Settings → API** and copy your **Project URL** and **`service_role` (secret) key**.
+3. Click **Connect** and copy the **Session pooler** connection string (recommended for IPv4 compatibility).
+
+### 2. Install Dependencies & Seed Data
+
 ```bash
 npm install
-cp .env.example .env.local     # fill in the four values
-npm run seed                   # loads data/D.json into Supabase (Node 20.6+)
-npm run dev                    # http://localhost:3000
-```
-
-## 3. Deploy on Vercel
-Push this folder to GitHub, import it on Vercel (framework: Next.js), and add
-`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_SECRET` as environment variables.
-`DATABASE_URL` is only for seeding and is not needed on Vercel.
-
-## API
-- `GET /api/map` — all layers (villages, stops, walksheds, boundaries, labels)
-- `GET /api/summary` — totals, walkshed areas, six largest gaps (5 and 10 min)
-- `POST /api/recompute` (header `x-admin-secret`) — recalculates village coverage from the stored walksheds
-
-Responses are cached at Vercel's edge for an hour; after editing data, allow up to that long or redeploy.
-
-Keep the service-role key server-side only: never prefix it with `NEXT_PUBLIC_`.
+cp .env.example .env.local     # Fill in SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, DATABASE_URL, ADMIN_SECRET
+npm run seed                   # Loads data/D.json into Supabase (requires Node 20.6+)
+npm run dev                    # Starts local server at http://localhost:3000
