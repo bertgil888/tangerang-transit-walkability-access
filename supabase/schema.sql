@@ -46,7 +46,6 @@ create index villages_geom_gix on villages using gist (geom);
 create index stops_geom_gix    on stops    using gist (geom);
 create index lines_layer_idx   on lines (layer);
 
--- Only the server (service role) reads these tables; no public policies on purpose.
 alter table villages  enable row level security;
 alter table stops     enable row level security;
 alter table walksheds enable row level security;
@@ -54,7 +53,6 @@ alter table boundary  enable row level security;
 alter table lines     enable row level security;
 alter table labels    enable row level security;
 
--- All map layers in the same shape the front end already uses.
 create or replace function map_payload() returns jsonb
 language sql stable set search_path = public, extensions as $$
   select jsonb_build_object(
@@ -84,7 +82,7 @@ language sql stable set search_path = public, extensions as $$
   );
 $$;
 
--- Headline numbers: totals, walkshed areas (km2) and the six largest gaps.
+
 create or replace function summary_payload() returns jsonb
 language sql stable set search_path = public, extensions as $$
   select jsonb_build_object(
@@ -103,9 +101,7 @@ language sql stable set search_path = public, extensions as $$
   );
 $$;
 
--- Re-derive coverage from the stored walksheds: population is spread evenly over each village,
--- so residents covered = population x share of village area inside the walkshed.
--- (EPSG:32748 = UTM zone 48S, accurate for Tangerang.)
+
 create or replace function recompute_coverage() returns void
 language plpgsql set search_path = public, extensions as $$
 begin
