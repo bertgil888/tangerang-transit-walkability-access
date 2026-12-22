@@ -7,7 +7,7 @@ export default function TransitMap() {
   const [err, setErr] = useState<string | null>(null);
 
   useEffect(() => {
-    if (started.current) return; // guards React strict-mode double effects
+    if (started.current) return;
     started.current = true;
     (async () => {
       try {
